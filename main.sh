@@ -1,24 +1,29 @@
 #!/usr/bin/bash
 #This Is The Main Menu That enters The User to Menu Or Query
-echo "Welcome To Bash DBMS ENTER Your Interactive Mode"
+echo "--------------------------------------------------------------"
+echo "Welcome To our Bash-DBMS. please choose Your Interactive Mode:"
+echo "--------------------------------------------------------------"
+
 select way in Menu "SQL Query" exit
 do
    case $way in
     "exit")
-       echo "Goodbye !."
+       echo "See you later, Goodbye!"
        break
        ;;
-    "SQL Query")
-      echo "welcom in SQL QUERY"
+    "SQL Interpreter")
+      echo "instructions: you can write the following SQL queries: "
+      echo "For databases, CREATE, LIST, CONNECT and DROP"
+      echo "For tables, CREATE, LIST, DROP, SELECT, INSERT, UPDATE and DELETE"
       cd sql_query || exit 1
       break
        ;;
-    "Menu")
-      echo "welcom in menu Mode "
+    "List Mode")
+      echo "List Mode ON, please select an option"
       echo ""
       cd menu || exit 1
-      echo "Select The Option You Need From This Menu :"
-      select option in "Create DataBase" "List DataBase" "Connect To DataBase" "Drop DataBase" "Back"
+      echo "Available Options: "
+      select option in "Create DataBase" "List Available DataBases" "Connect To DataBase" "Drop DataBase" "Back"
       do
          case $option in
            "Back")
@@ -26,11 +31,11 @@ do
             break
             ;;
            "Create DataBase")
-            echo "Create BD"
+            echo "Create DB"
             echo ""
 
             ;;
-           "List DataBase")
+           "List DataBases")
             echo "List DB"
             echo ""
 
@@ -44,7 +49,7 @@ do
             echo ""
             ;;
          *)
-          echo "Invaild Option"
+          echo "Invalid Option"
            ;;
          esac
       done
