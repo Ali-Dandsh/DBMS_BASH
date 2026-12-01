@@ -11,14 +11,14 @@ do
        echo "See you later, Goodbye!"
        break
        ;;
-    "SQL Interpreter")
+    "SQL Query")
       echo "instructions: you can write the following SQL queries: "
       echo "For databases, CREATE, LIST, CONNECT and DROP"
       echo "For tables, CREATE, LIST, DROP, SELECT, INSERT, UPDATE and DELETE"
       cd sql_query || exit 1
       break
        ;;
-    "List Mode")
+    "Menu")
       echo "List Mode ON, please select an option"
       echo ""
       cd menu || exit 1
@@ -35,7 +35,7 @@ do
             echo ""
 
             ;;
-           "List DataBases")
+           "List Available DataBases")
             echo "List DB"
             echo ""
 
