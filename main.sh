@@ -1,5 +1,12 @@
 #!/usr/bin/bash
+PROJECT_ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)" || exit 1
+   if ! find "$PROJECT_ROOT/menu" -type f -exec chmod u+x {} +; then
+   echo "Failed to set execute permissions on project scripts." >&2
+   exit 1
+   fi
+
 #This Is The Main Menu That enters The User to Menu Or Query
+
 echo "--------------------------------------------------------------"
 echo "Welcome To our Bash-DBMS. please choose Your Interactive Mode:"
 echo "--------------------------------------------------------------"
@@ -43,6 +50,8 @@ do
            "Connect To DataBase")
             echo "Conn To DB"
             echo ""
+            source ./connect_db.sh
+            connect_db
             ;;
            "Drop DataBase")
             echo "Drop DB"
