@@ -34,5 +34,37 @@ connect_db() {
         return 1
     fi
 
+    # 4: Display dbs and let the user select one
+    db_name=$(zenity --list \
+        --title="Connect to Database" \
+        --text="Select a database:" \
+        --column="Database Name" \
+        "${databases[@]}")
+
+    # 5: cancel
+    if [[ -z "$db_name" ]]; then
+        return 0
+    fi
+
+    # 6: Verify selected dbs
+    if [[ ! -d "$DB_DATA_DIR/$db_name" ]]; then
+        zenity --error --text="Selected database does not exist."
+        return 1
+    fi
+
+    if [[ ! -r "$DB_DATA_DIR/$db_name" || ! -x "$DB_DATA_DIR/$db_name" ]]; then
+        zenity --error --text="You don't have permission to access this database."
+        return 1
+    fi
+
+    # 7: Save the current database name and path
+    CURRENT_DB="$db_name"
+    CURRENT_DB_PATH="$DB_DATA_DIR/$db_name"
+
+    zenity --info \
+        --title="Connection Successful" \
+        --text="Connected to database: $CURRENT_DB"
+
+    echo "Current Database: $CURRENT_DB"
 }
 
