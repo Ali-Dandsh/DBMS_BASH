@@ -45,4 +45,39 @@ drop_db() {
         return 0
     fi
 
+    
+    # 6: Verify that the selected database still exists
+    db_path="$DB_DATA_DIR/$db_name"
+
+    if [[ ! -d "$db_path" ]]; then
+        zenity --error --text="Selected database does not exist."
+        return 1
+    fi
+
+    # 7: Confirm deletion
+    if ! zenity --question \
+        --title="Confirm Database Deletion" \
+        --text="Are you sure you want to permanently delete '$db_name'?"; then
+        return 0
+    fi
+
+    # 8: Delete the selected database
+    if rm -r -- "$db_path"; then
+
+        # Clear connection if active
+        if [[ "$CURRENT_DB" == "$db_name" ]]; then
+            CURRENT_DB=""
+            CURRENT_DB_PATH=""
+        fi
+
+        zenity --info \
+            --title="Database Deleted" \
+            --text="Database '$db_name' was deleted successfully."
+
+    else
+        zenity --error \
+            --title="Deletion Failed" \
+            --text="Could not delete database '$db_name'."
+        return 1
+    fi
 }
