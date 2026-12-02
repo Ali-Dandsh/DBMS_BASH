@@ -35,15 +35,17 @@ connect_db() {
     fi
 
     # 4: Display dbs and let the user select one
-    db_name=$(zenity --list \
+    if ! db_name=$(zenity --list \
         --title="Connect to Database" \
         --text="Select a database:" \
         --column="Database Name" \
-        "${databases[@]}")
+        "${databases[@]}"); then
+        return 2
+    fi
 
     # 5: cancel
     if [[ -z "$db_name" ]]; then
-        return 0
+        return 2
     fi
 
     # 6: Verify selected dbs
@@ -66,5 +68,7 @@ connect_db() {
         --text="Connected to database: $CURRENT_DB"
 
     echo "Current Database: $CURRENT_DB"
+
+    return 0
 }
 
