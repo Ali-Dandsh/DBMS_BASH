@@ -56,6 +56,8 @@ do
            "Drop DataBase")
             echo "Drop DB"
             echo ""
+            source ./drop_db.sh
+            drop_db
             ;;
          *)
           echo "Invalid Option"
