@@ -1,9 +1,22 @@
 #!/usr/bin/bash
 PROJECT_ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)" || exit 1
+   
    if ! find "$PROJECT_ROOT/menu" -type f -exec chmod u+x {} +; then
    echo "Failed to set execute permissions on project scripts." >&2
    exit 1
    fi
+
+cd "$PROJECT_ROOT" || exit 1
+
+CURRENT_DB=""
+CURRENT_DB_PATH=""
+
+source "$PROJECT_ROOT/menu/connect_db.sh"
+source "$PROJECT_ROOT/menu/tables_menu.sh"
+source "$PROJECT_ROOT/menu/create_table.sh"
+source "$PROJECT_ROOT/menu/list_tables.sh"
+source "$PROJECT_ROOT/menu/select_from_table.sh"
+
 
 #This Is The Main Menu That enters The User to Menu Or Query
 
@@ -50,8 +63,9 @@ do
            "Connect To DataBase")
             echo "Conn To DB"
             echo ""
-            source ./connect_db.sh
-            connect_db
+            if connect_db.sh; then
+               tables_menu
+            fi
             ;;
            "Drop DataBase")
             echo "Drop DB"
