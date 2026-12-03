@@ -40,12 +40,14 @@ do
            "Create DataBase")
             echo "Create DB"
             echo ""
-
+            source ./create_db.sh
+            create_db
             ;;
            "List Available DataBases")
             echo "List DB"
             echo ""
-
+            source ./list_db.sh
+            list_db
             ;;
            "Connect To DataBase")
             echo "Conn To DB"
