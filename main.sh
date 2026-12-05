@@ -65,7 +65,8 @@ do
            "Connect To DataBase")
             echo "Conn To DB"
             echo ""
-            if connect_db.sh; then
+
+            if connect_db; then
                tables_menu
             fi
             ;;
