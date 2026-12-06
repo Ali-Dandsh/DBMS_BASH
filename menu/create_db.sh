@@ -8,11 +8,7 @@ create_db() {
     local db_name
     local db_path
 
-    # 1: Check Zenity
-    if ! command -v zenity &> /dev/null; then
-        echo "Error: Zenity is not installed." >&2
-        return 1
-    fi
+    check_zenity || return 1
 
     # 2: Check database storage directory
     if [[ ! -d "$DB_DATA_DIR" ]]; then

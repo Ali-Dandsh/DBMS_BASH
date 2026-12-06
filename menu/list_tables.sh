@@ -4,11 +4,7 @@ list_tables() {
     local table_path
     local -a tables=()
 
-    # 1: Check if Zenity is installed
-    if ! command -v zenity &> /dev/null; then
-        echo "Error: Zenity is not installed." >&2
-        return 1
-    fi
+    check_zenity || return 1
 
     # 2: Check if a database is connected
     if [[ -z "$CURRENT_DB" || -z "$CURRENT_DB_PATH" || ! -d "$CURRENT_DB_PATH" ]]; then

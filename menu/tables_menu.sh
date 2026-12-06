@@ -23,11 +23,7 @@ tables_menu() {
         return 1
     fi
 
-    # 2: Check Zenity
-    if ! command -v zenity &> /dev/null; then
-        echo "Error: Zenity is not installed." >&2
-        return 1
-    fi
+    check_zenity || return 1
 
     # 3: Tables Menu
     while true; do

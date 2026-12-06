@@ -8,11 +8,7 @@ drop_table() {
     local db
     local -a tables=()
 
-    # 1: Check Zenity and database connection
-    if ! command -v zenity &> /dev/null; then
-        echo "Error: Zenity is not installed." >&2
-        return 1
-    fi
+    check_zenity || return 1
 
     if [[ -z "$CURRENT_DB_PATH" || ! -d "$CURRENT_DB_PATH" ]]; then
         zenity --error --title="Drop Table" --text="No database is connected."

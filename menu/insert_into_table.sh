@@ -23,11 +23,7 @@ insert_into_table() {
     local -a values=()
     local -a row_values=()
 
-    # 1: Check Zenity and database connection
-    if ! command -v zenity &> /dev/null; then
-        echo "Error: Zenity is not installed." >&2
-        return 1
-    fi
+    check_zenity || return 1
 
     if [[ -z "$CURRENT_DB_PATH" || ! -d "$CURRENT_DB_PATH" ]]; then
         zenity --error --text="No database is connected."

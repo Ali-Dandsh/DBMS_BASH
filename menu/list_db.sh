@@ -5,11 +5,7 @@ list_db() {
     local DB_DATA_DIR="$PROJECT_ROOT/DB_DATA"
     local -a databases=()
 
-    # 1: Check Zenity and database directory
-    if ! command -v zenity &> /dev/null; then
-        echo "Error: Zenity is not installed." >&2
-        return 1
-    fi
+    check_zenity || return 1
 
     if [[ ! -d "$DB_DATA_DIR" || ! -r "$DB_DATA_DIR" ]]; then
         zenity --error --title="Error" \

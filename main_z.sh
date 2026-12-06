@@ -20,6 +20,11 @@ if ! source "$PROJECT_ROOT/menu/ui.sh"; then
     exit 1
 fi
 
+if ! source "$PROJECT_ROOT/utils/common.sh"; then
+    echo "Error: could not load shared helpers." >&2
+    exit 1
+fi
+
 ui_initialize
 trap ui_cleanup EXIT
 

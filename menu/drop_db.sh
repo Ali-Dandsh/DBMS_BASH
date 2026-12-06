@@ -6,10 +6,7 @@ drop_db() {
     local db_name
     local -a databases=()
 
-    if ! command -v zenity &> /dev/null; then
-        echo "Error: Zenity is not installed." >&2
-        return 1
-    fi
+    check_zenity || return 1
 
     # Check if database directory exists
     if [[ ! -d "$DB_DATA_DIR" ]]; then

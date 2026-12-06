@@ -8,11 +8,7 @@ connect_db() {
     local db_name
     local -a databases=()
 
-    # Zenity check
-    if ! command -v zenity &> /dev/null; then
-        echo "Error: Zenity is not installed." >&2
-        return 1
-    fi
+    check_zenity || return 1
 
     # 1: Check if database directory exist
     if [[ ! -d "$DB_DATA_DIR" ]]; then
