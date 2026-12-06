@@ -1,7 +1,7 @@
 #!/bin/bash
 
 # ==========================================
-# Shared helpers (sourced by main_z.sh)
+# Shared helpers (sourced by both entry points)
 # ==========================================
 
 # Validate that Zenity is available.

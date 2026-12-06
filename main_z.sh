@@ -26,17 +26,18 @@ if ! source "$PROJECT_ROOT/utils/common.sh"; then
 fi
 
 ui_initialize
-trap ui_cleanup EXIT
 
 if [[ "$UI_MODE" == "terminal" ]]; then
-    echo "Zenity is unavailable or no graphical display was detected; using the terminal interface." >&2
+    exec bash "$PROJECT_ROOT/main.sh"
 fi
 
+trap ui_cleanup EXIT
+
 # 3. Check project directories (databases are stored as directories in DB_DATA)
-if ! mkdir -p "$PROJECT_ROOT/DB_DATA"; then
+if ! setup_db_data "$PROJECT_ROOT/DB_DATA"; then
     zenity --error \
         --title="Bash DBMS" \
-        --text="Cannot create the DB_DATA directory."
+        --text="Cannot prepare the DB_DATA directory. Check its permissions."
     exit 1
 fi
 

@@ -123,7 +123,7 @@ _ui_terminal_dialog() {
                 PS3="Choose a number (Enter keeps $default_choice, q cancels): "
             fi
             select choice in "${options[@]}"; do
-                [[ "$REPLY" == "q" || "$REPLY" == "Q" ]] && return 1
+                [[ "$REPLY" == "0" || "$REPLY" == "q" || "$REPLY" == "Q" ]] && return 1
                 if [[ -z "$REPLY" && "$default_choice" -gt 0 ]]; then
                     choice="${options[$((default_choice-1))]}"
                     selected_index="$default_choice"
@@ -148,7 +148,7 @@ _ui_terminal_dialog() {
             done
             printf 'Choose numbers separated by commas (q cancels, Enter selects none): ' >&2
             IFS= read -r answer || return 1
-            [[ "$answer" == "q" || "$answer" == "Q" ]] && return 1
+            [[ "$answer" == "0" || "$answer" == "q" || "$answer" == "Q" ]] && return 1
             if [[ -n "$answer" ]]; then
                 IFS=', ' read -r -a choices <<< "$answer"
                 for index in "${choices[@]}"; do
