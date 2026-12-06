@@ -30,8 +30,8 @@ select_from_table() {
     local where_operator=""
     local where_value=""
     local where_index=0
+    local use_where=""
     local temp_result_file
-    local question_status
     local i
 
     local -a tables=()
@@ -233,15 +233,18 @@ select_from_table() {
     selected_indexes_csv=$(IFS=,; echo "${selected_indexes[*]}")
 
     # 8. Ask whether to use a WHERE condition
-    zenity --question \
+    if ! use_where=$(zenity --list --radiolist \
         --title="WHERE Condition" \
-        --ok-label="Yes" \
-        --cancel-label="No" \
-        --text="Do you want to filter the records using a WHERE condition?"
+        --text="Do you want to filter the records?" \
+        --column="Select" \
+        --column="Option" \
+        --print-column=2 \
+        TRUE "No" \
+        FALSE "Yes"); then
+        return 0
+    fi
 
-    question_status=$?
-
-    if [[ $question_status -eq 0 ]]; then
+    if [[ "$use_where" == "Yes" ]]; then
 
         # Choose the condition column
         if ! where_column=$(zenity --list \
@@ -318,17 +321,9 @@ select_from_table() {
             return 1
         fi
 
-    elif [[ $question_status -eq 1 ]]; then
+    elif [[ "$use_where" != "No" ]]; then
 
-        # User selected No.
-        # Keep where_index=0 to display all records.
-        :
-
-    else
-
-        zenity --error \
-            --title="WHERE Condition" \
-            --text="Could not display the WHERE question."
+        zenity --error --text="Invalid WHERE selection."
         return 1
 
     fi
