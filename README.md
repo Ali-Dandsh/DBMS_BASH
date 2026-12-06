@@ -132,6 +132,14 @@ chmod +x main.sh main_z.sh
 | `connect_db()` | Connects to a selected database and sets the active database variables. |
 | `drop_db()` | Deletes a database and its contents. |
 
+<img width="958" height="588" alt="Screenshot 2026-12-06 200928" src="https://github.com/user-attachments/assets/f0533ba9-fe7e-4c2e-9c8f-82064fcdbec1" />
+
+
+
+
+
+<img width="320" height="240" alt="Screenshot 2026-12-06 194656" src="https://github.com/user-attachments/assets/86ad28d6-aed8-4102-a6a5-c80727240971" />
+
 ### Table Operations
 
 | Function | Description |
@@ -143,6 +151,14 @@ chmod +x main.sh main_z.sh
 | `update_table()` | Updates all records or selected records using a condition. |
 | `delete_from_table()` | Deletes all records or records matching a condition. |
 | `drop_table()` | Deletes a table and its files. |
+
+<img width="890" height="567" alt="image" src="https://github.com/user-attachments/assets/5d476019-0ede-495c-a71c-2b42ebc6f991" />
+
+
+
+
+
+<img width="972" height="540" alt="Screenshot 2026-12-06 200405" src="https://github.com/user-attachments/assets/eec55151-675d-4643-96a1-f78298600927" />
 
 ### Helper Functions
 
@@ -198,7 +214,8 @@ This is an educational project, so it does not include all features of a real DB
 ## Contributors
 
 Developed as a collaborative project to practice Bash scripting, Linux, file handling, and database management concepts.
-
+-Ali Ahmed Abdalhamid Dandsh
+-NourEldin Ebrahim Hammad
 **GitHub Repository:**  
 https://github.com/Ali-Dandsh/DBMS_BASH
 
