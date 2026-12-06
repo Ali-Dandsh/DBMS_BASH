@@ -57,6 +57,11 @@ insert_into_table() {
         return 0
     fi
 
+    if [[ -z "$table_name" ]]; then
+        zenity --error --text="No table was selected."
+        return 0
+    fi
+
     table_path="$CURRENT_DB_PATH/$table_name"
     metadata_file="$table_path/Metadata"
     rows_file="$table_path/tableRows"
@@ -102,13 +107,18 @@ insert_into_table() {
             return 0
         fi
 
-        if [[ -z "$value" || "$value" == *"|"* || "$value" == *$'\n'* ]]; then
-            zenity --error --text="Value cannot be empty or contain '|'."
+        if [[ -z "${value//[[:space:]]/}" ]]; then
+            zenity --error --text="Value cannot be empty."
             return 1
         fi
 
-        if [[ "${column_types[$i]}" == "int" && ! "$value" =~ ^-?[0-9]+$ ]]; then
-            zenity --error --text="'${column_names[$i]}' must contain an integer."
+        if [[ "$value" == *"|"* || "$value" == *"\\"* || "$value" == *[[:cntrl:]]* ]]; then
+            zenity --error --text="The characters | and \\ are not allowed in a value."
+            return 1
+        fi
+
+        if [[ "${column_types[$i]}" == "int" && ! "$value" =~ ^(0|-?[1-9][0-9]{0,14})$ ]]; then
+            zenity --error --text="'${column_names[$i]}' must contain an integer (up to 15 digits, no leading zeros)."
             return 1
         fi
 

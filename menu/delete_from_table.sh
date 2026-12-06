@@ -54,6 +54,11 @@ delete_from_table() {
         return 0
     fi
 
+    if [[ -z "$table_name" ]]; then
+        zenity --error --text="No table was selected."
+        return 0
+    fi
+
     table_path="$CURRENT_DB_PATH/$table_name"
     metadata_file="$table_path/Metadata"
     rows_file="$table_path/tableRows"
@@ -87,7 +92,7 @@ delete_from_table() {
     if ! mode=$(zenity --list --radiolist \
         --title="Delete Rows" \
         --text="Choose deletion method:" \
-        --column="Select" --column="Method" \
+        --column="Select" --column="Method" --print-column=2 \
         TRUE "Delete All Rows" \
         FALSE "Delete Using WHERE"); then
         return 0
@@ -144,6 +149,11 @@ delete_from_table() {
             --column="Operator" "=" "!=") || return 0
     fi
 
+    if [[ -z "$operator" ]]; then
+        zenity --error --text="No operator was selected."
+        return 1
+    fi
+
     # 9: Enter condition value
     if ! condition_value=$(zenity --entry \
         --title="WHERE Condition" \
@@ -151,13 +161,13 @@ delete_from_table() {
         return 0
     fi
 
-    if [[ -z "$condition_value" || "$condition_value" == *"|"* ]]; then
+    if [[ -z "${condition_value//[[:space:]]/}" || "$condition_value" == *"|"* || "$condition_value" == *"\\"* || "$condition_value" == *[[:cntrl:]]* ]]; then
         zenity --error --text="Invalid condition value."
         return 1
     fi
 
-    if [[ "$condition_type" == "int" && ! "$condition_value" =~ ^-?[0-9]+$ ]]; then
-        zenity --error --text="Condition value must be an integer."
+    if [[ "$condition_type" == "int" && ! "$condition_value" =~ ^(0|-?[1-9][0-9]{0,14})$ ]]; then
+        zenity --error --text="Condition value must be an integer (up to 15 digits, no leading zeros)."
         return 1
     fi
 

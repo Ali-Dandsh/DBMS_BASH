@@ -43,6 +43,11 @@ drop_table() {
         return 0
     fi
 
+    if [[ -z "$table_name" ]]; then
+        zenity --error --title="Drop Table" --text="No table was selected."
+        return 0
+    fi
+
     table_path="$CURRENT_DB_PATH/$table_name"
 
     # 5: Confirm deletion
