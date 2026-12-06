@@ -4,9 +4,8 @@
 # Shared helpers (sourced by both entry points)
 # ==========================================
 
-# Validate that Zenity is available.
-# Used at the start of every menu function instead of repeating the check.
-# Returns 0 if Zenity exists, 1 otherwise.
+# Check that the Zenity command or terminal replacement is available.
+# Used at the start of menu functions instead of repeating the check.
 check_zenity() {
 
     if ! command -v zenity &> /dev/null; then
@@ -31,7 +30,7 @@ install_zenity() {
     read -r -p "Do you want to install it now? (y/n): " answer || answer="n"
 
     if [[ ! "$answer" =~ ^[Yy]([Ee][Ss])?$ ]]; then
-        echo "Zenity is required. Please install it and run the program again." >&2
+        echo "Zenity was not installed." >&2
         return 1
     fi
 
@@ -74,7 +73,7 @@ install_zenity() {
         return 1
     fi
 
-    if ! command -v zenity &> /dev/null; then
+    if ! type -P zenity &> /dev/null; then
         echo "Error: zenity is still not available after the installation." >&2
         return 1
     fi
@@ -87,7 +86,7 @@ install_zenity() {
 # Make sure Zenity exists at startup, offering to install it when missing.
 ensure_zenity() {
 
-    command -v zenity &> /dev/null && return 0
+    type -P zenity &> /dev/null && return 0
 
     install_zenity
 }
