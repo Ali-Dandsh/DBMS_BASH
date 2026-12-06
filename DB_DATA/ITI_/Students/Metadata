@@ -1,0 +1,4 @@
+ID:int:PK
+Name:str
+Track:str
+Intak:int

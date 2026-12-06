@@ -7,6 +7,7 @@ source "$PROJECT_ROOT/menu/list_tables.sh"
 source "$PROJECT_ROOT/menu/select_from_table.sh"
 source "$PROJECT_ROOT/menu/drop_table.sh"
 source "$PROJECT_ROOT/menu/insert_into_table.sh"
+source "$PROJECT_ROOT/menu/update_table.sh"
 source "$PROJECT_ROOT/menu/delete_from_table.sh"
 
 
@@ -39,6 +40,7 @@ tables_menu() {
             "List Tables" \
             "Select From Table" \
             "Insert Into Table" \
+            "Update Table" \
             "Delete From Table" \
             "Drop Table" \
             "Back to Database Menu")
@@ -64,6 +66,10 @@ tables_menu() {
                 insert_into_table
                 ;;
 
+            "Update Table")
+                update_table
+                ;;
+
             "Delete From Table")
                 delete_from_table
                 ;;
@@ -80,4 +86,3 @@ tables_menu() {
 
     done
 }
-
