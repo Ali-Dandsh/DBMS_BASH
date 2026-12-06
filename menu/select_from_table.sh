@@ -1,12 +1,14 @@
 
+#!/bin/bash
 
 # Flow:
-# 1. checking Zenity available and active database.
-# 2. It discovers the available tables, lets the user choose one, and validates its files.
-# 3. It read table Metadata, then ask to display all columns or selected columns?
-# 4. It optionally ask for WHERE ([column] <operator> [value] for filtering).
-# 5. It use AWK to apply the WHERE condition, build the result in temp file.
-# 6. It display the result in Zenity window, then remove temp file.
+# 1. Check Zenity and the active database.
+# 2. Get available tables and let the user choose one.
+# 3. Read Metadata and validate the columns.
+# 4. Let the user choose all columns or specific columns.
+# 5. Ask whether to apply a WHERE condition.
+# 6. Use AWK to filter and display the selected records.
+# 7. Remove the temporary result file.
 
 select_from_table() {
 
@@ -42,7 +44,7 @@ select_from_table() {
 
     check_zenity || return 1
 
-    # 2: Check if a database is connected
+    # 1. Check if a database is connected
     if [[ -z "$CURRENT_DB" || -z "$CURRENT_DB_PATH" || ! -d "$CURRENT_DB_PATH" ]]; then
         zenity --error \
             --title="Select From Table" \
@@ -50,7 +52,7 @@ select_from_table() {
         return 1
     fi
 
-    # 3: Get available tables
+    # 2. Get available tables
     for table_path in "$CURRENT_DB_PATH"/*/
     do
         if [[ -d "$table_path" && ! -L "$table_path" ]]; then
@@ -65,7 +67,7 @@ select_from_table() {
         return 0
     fi
 
-    # 4: Choose a table
+    # 3. Choose a table
     if ! table_name=$(zenity --list \
         --title="Select From Table" \
         --text="Choose a table from '$CURRENT_DB':" \
@@ -82,7 +84,7 @@ select_from_table() {
     metadata_file="$table_path/Metadata"
     rows_file="$table_path/tableRows"
 
-    # 5: Validate the selected table
+    # 4. Validate the selected table
     if [[ ! -d "$table_path" || -L "$table_path" ]]; then
         zenity --error --text="The selected table no longer exists."
         return 1
@@ -100,7 +102,7 @@ select_from_table() {
         return 1
     fi
 
-    # 6: Read and validate column information from Metadata
+    # 5. Read and validate column information from Metadata
     while IFS=: read -r column_name column_type column_key extra_field || [[ -n "$column_name" ]]
     do
 
@@ -151,7 +153,7 @@ select_from_table() {
         return 1
     fi
 
-    # 7: Check if the table contains records
+    # 6. Check if the table contains records
     if [[ ! -s "$rows_file" ]]; then
         zenity --info \
             --title="Empty Table" \
@@ -159,7 +161,7 @@ select_from_table() {
         return 0
     fi
 
-    # 8: Choose all columns or specific columns
+    # 7. Choose all columns or specific columns
     if ! column_mode=$(zenity --list --radiolist \
         --title="Select Columns" \
         --text="Display all columns or choose specific columns?" \
@@ -230,13 +232,16 @@ select_from_table() {
     selected_names_csv=$(IFS=,; echo "${selected_columns[*]}")
     selected_indexes_csv=$(IFS=,; echo "${selected_indexes[*]}")
 
-    # 9: Ask whether to use a WHERE condition
-    if zenity --question \
+    # 8. Ask whether to use a WHERE condition
+    zenity --question \
         --title="WHERE Condition" \
         --ok-label="Yes" \
         --cancel-label="No" \
         --text="Do you want to filter the records using a WHERE condition?"
-    then
+
+    question_status=$?
+
+    if [[ $question_status -eq 0 ]]; then
 
         # Choose the condition column
         if ! where_column=$(zenity --list \
@@ -294,7 +299,7 @@ select_from_table() {
             return 0
         fi
 
-        # Validate integer values
+        # Validate the comparison value
         if [[ -z "${where_value//[[:space:]]/}" ]]; then
             zenity --error --text="The comparison value cannot be empty."
             return 1
@@ -313,16 +318,22 @@ select_from_table() {
             return 1
         fi
 
-    else
-        question_status=$?
+    elif [[ $question_status -eq 1 ]]; then
 
-        if [[ $question_status -ne 1 ]]; then
-            zenity --error --text="Could not display the WHERE question."
-            return 1
-        fi
+        # User selected No.
+        # Keep where_index=0 to display all records.
+        :
+
+    else
+
+        zenity --error \
+            --title="WHERE Condition" \
+            --text="Could not display the WHERE question."
+        return 1
+
     fi
 
-    # 10: Create a temporary file for the query result
+    # 9. Create a temporary file for the query result
     if ! temp_result_file=$(mktemp); then
         zenity --error --text="Could not create a temporary result file."
         return 1
@@ -333,7 +344,7 @@ select_from_table() {
         printf "Table: %s\n\n" "$table_name"
     } > "$temp_result_file"
 
-    # 11: Filter rows and project the selected columns using AWK
+    # 10. Filter rows and project the selected columns using AWK
     if ! awk -F '[|]' \
         -v total_columns="${#column_names[@]}" \
         -v selected_indexes="$selected_indexes_csv" \
@@ -392,7 +403,7 @@ select_from_table() {
                 next
             }
 
-            # Apply WHERE condition if provided
+            # Apply WHERE condition only when one was selected
             if (where_index > 0 &&
                 !matches($(where_index), where_operator, where_value, where_type)) {
                 next
@@ -426,15 +437,15 @@ select_from_table() {
         return 1
     fi
 
-    # 12: Display the SELECT result
+    # 11. Display the SELECT result
     zenity --text-info \
         --title="SELECT Result - $table_name" \
         --filename="$temp_result_file" \
         --width=800 \
         --height=500
 
+    # 12. Remove temporary file
     rm -f -- "$temp_result_file"
+
+    return 0
 }
-
-
-
