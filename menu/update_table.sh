@@ -1,6 +1,15 @@
 
 #!/bin/bash
 
+# Update flow:
+# 1. Check the database and select a table.
+# 2. Read metadata and choose what to update.
+# 3. Validate the new value and optional WHERE condition.
+# 4. Update matching rows in a temporary file.
+# 5. Check primary keys and replace the table data.
+# 6. Report the result.
+
+
 # Compare two integer strings without Bash arithmetic overflow.
 # Result: -1 if first < second, 0 if equal, 1 if first > second.
 compare_integers() {

@@ -299,16 +299,21 @@ select_from_table() {
         fi
 
         # Validate integer values
-        if [[ "$where_type" == "int" && ! "$where_value" =~ ^-?[0-9]+$ ]]; then
+        if [[ -z "${where_value//[[:space:]]/}" ]]; then
+            zenity --error --text="The comparison value cannot be empty."
+            return 1
+        fi
+
+        if [[ "$where_type" == "int" && ! "$where_value" =~ ^(0|-?[1-9][0-9]{0,14})$ ]]; then
             zenity --error \
-                --text="The value for '$where_column' must be an integer."
+                --text="The value for '$where_column' must be an integer (up to 15 digits, no leading zeros)."
             return 1
         fi
 
         # Pipe is reserved as the table field separator
-        if [[ "$where_value" == *"|"* ]]; then
+        if [[ "$where_value" == *"|"* || "$where_value" == *"\\"* || "$where_value" == *[[:cntrl:]]* ]]; then
             zenity --error \
-                --text="The character | is not allowed in a value."
+                --text="The characters | and \\ are not allowed in a value."
             return 1
         fi
 

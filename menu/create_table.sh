@@ -119,6 +119,7 @@ create_table() {
             --text="Choose the datatype for '$column_name':" \
             --column="Select" \
             --column="Datatype" \
+            --print-column=2 \
             TRUE "int" \
             FALSE "str"); then
             return 0
