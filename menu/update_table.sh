@@ -130,6 +130,11 @@ update_table() {
         --text="Select a table:" \
         --column="Tables" "${tables[@]}") || return 0
 
+    if [[ -z "$table_name" ]]; then
+        zenity --error --text="No table was selected."
+        return 0
+    fi
+
     table_path="$CURRENT_DB_PATH/$table_name"
     metadata_file="$table_path/Metadata"
     rows_file="$table_path/tableRows"
@@ -178,6 +183,10 @@ update_table() {
         "Update All Rows" \
         "Update Using WHERE") || return 0
 
+    if [[ "$mode" != "Update All Rows" && "$mode" != "Update Using WHERE" ]]; then
+        return 0
+    fi
+
     # 6. Select column to update
     update_column=$(zenity --list \
         --title="SET Column" \
@@ -202,15 +211,15 @@ update_table() {
         --title="New Value" \
         --text="Enter the new value for $update_column:") || return 0
 
-    if [[ -z "$new_value" || "$new_value" == *"|"* ||
-          "$new_value" == *$'\n'* || "$new_value" == *$'\r'* ]]; then
-        zenity --error --text="Invalid value. Empty values and | are not allowed."
+    if [[ -z "${new_value//[[:space:]]/}" || "$new_value" == *"|"* ||
+          "$new_value" == *"\\"* || "$new_value" == *[[:cntrl:]]* ]]; then
+        zenity --error --text="Invalid value. Empty values, | and \\ are not allowed."
         return 1
     fi
 
     if [[ "$update_type" == "int" &&
-          ! "$new_value" =~ ^-?[0-9]+$ ]]; then
-        zenity --error --text="New value must be an integer."
+          ! "$new_value" =~ ^(0|-?[1-9][0-9]{0,14})$ ]]; then
+        zenity --error --text="New value must be an integer (up to 15 digits, no leading zeros)."
         return 1
     fi
 
@@ -249,17 +258,17 @@ update_table() {
             --title="WHERE Value" \
             --text="Enter the condition value:") || return 0
 
-        if [[ -z "$condition_value" ||
+        if [[ -z "${condition_value//[[:space:]]/}" ||
               "$condition_value" == *"|"* ||
-              "$condition_value" == *$'\n'* ||
-              "$condition_value" == *$'\r'* ]]; then
+              "$condition_value" == *"\\"* ||
+              "$condition_value" == *[[:cntrl:]]* ]]; then
             zenity --error --text="Invalid condition value."
             return 1
         fi
 
         if [[ "$condition_type" == "int" &&
-              ! "$condition_value" =~ ^-?[0-9]+$ ]]; then
-            zenity --error --text="Condition value must be an integer."
+              ! "$condition_value" =~ ^(0|-?[1-9][0-9]{0,14})$ ]]; then
+            zenity --error --text="Condition value must be an integer (up to 15 digits, no leading zeros)."
             return 1
         fi
 
@@ -283,6 +292,8 @@ update_table() {
 
     # 10. Read and update rows
     while IFS= read -r row || [[ -n "$row" ]]; do
+
+        [[ -z "$row" ]] && continue
 
         IFS='|' read -r -a fields <<< "$row"
 
